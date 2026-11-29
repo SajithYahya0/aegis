@@ -5,13 +5,6 @@ import { formatCurrency } from '../shared/domain';
 export function StickyPremiumSummary({ premium }: { premium: number }): ReactElement {
   const barRef = useRef<HTMLDivElement>(null);
   const [barHeight, setBarHeight] = useState(0);
-  const [shownPremium, setShownPremium] = useState(premium);
-  const [previousPremium, setPreviousPremium] = useState<number | null>(null);
-
-  if (shownPremium !== premium) {
-    setPreviousPremium(shownPremium);
-    setShownPremium(premium);
-  }
 
   useLayoutEffect(() => {
     const bar = barRef.current;
@@ -22,11 +15,6 @@ export function StickyPremiumSummary({ premium }: { premium: number }): ReactEle
     observer.observe(bar);
     return () => observer.disconnect();
   }, []);
-
-  const movement =
-    previousPremium === null || previousPremium === premium
-      ? null
-      : { rose: premium > previousPremium, from: previousPremium };
 
   return (
     <>
@@ -46,14 +34,6 @@ export function StickyPremiumSummary({ premium }: { premium: number }): ReactEle
             Indicative annual premium
           </Typography>
           <Typography variant="h2">{formatCurrency(premium)}</Typography>
-          {movement ? (
-            <Typography
-              variant="body2"
-              sx={{ color: movement.rose ? 'error.main' : 'success.main' }}
-            >
-              {movement.rose ? '▲' : '▼'} was {formatCurrency(movement.from)}
-            </Typography>
-          ) : null}
         </Stack>
       </Paper>
     </>

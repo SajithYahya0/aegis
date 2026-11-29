@@ -85,7 +85,7 @@ export default function DashboardPage(): ReactElement {
       <Typography variant="h1">Dashboard</Typography>
       {blockedFrom ? (
         <Alert severity="info">
-          {blockedFrom} needs the underwriter role. Switch roles in the header to reach it.
+          {blockedFrom} needs the underwriter role. Sign in as an underwriter to reach it.
         </Alert>
       ) : null}
       {loading ? <LinearProgress aria-label="Loading the book" /> : null}

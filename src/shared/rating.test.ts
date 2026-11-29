@@ -10,7 +10,7 @@ const motor ={
 };
 
 describe('annualPremium', () => {
-    it('applies the base rate per mile not per cent', () => {
+    it('applies the base rate per mille not per cent', () => {
         expect(annualPremium(motor)).toBe(12250);
     });
 
@@ -18,11 +18,11 @@ describe('annualPremium', () => {
         expect(annualPremium({...motor, priorClaims: 2})).toBe(14210);
     });
 
-    it('comounds the cover loading on top of claims loading', () => {
+    it('compounds the cover loading on top of claims loading', () => {
         expect(annualPremium({...motor, priorClaims: 2, optionalCovers: 3})).toBe(14850);
     });
 
-    it('switches to a long-term discount if the term is 24 months, not after after it', () => {
+    it('switches to a long-term discount if the term is 24 months, not after it', () => {
         expect(annualPremium({...motor, termMonths: 23})).toBe(12250);
         expect(annualPremium({...motor, termMonths: 24})).toBe(11640);
     });
