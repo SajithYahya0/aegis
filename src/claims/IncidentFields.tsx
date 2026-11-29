@@ -1,5 +1,5 @@
-import { useImperativeHandle, useRef, type ReactElement, type Ref } from 'react';
-import { Controller, useFormState, type Control } from 'react-hook-form';
+import { type ReactElement } from 'react';
+import { Controller, type Control } from 'react-hook-form';
 import { MenuItem, Stack, TextField } from '@mui/material';
 import { CLAIM_TYPES, CLAIM_TYPE_LABEL, formatCurrency } from '../shared/domain';
 import {
@@ -28,42 +28,23 @@ const PLAIN_FIELDS: readonly PlainField[] = [
   { name: 'description', label: 'What happened', type: 'text', multiline: true },
 ];
 
-export interface IncidentFieldsHandle {
-  focusFirstInvalid: () => void;
-}
-
 export interface IncidentFieldsProps {
-  ref: Ref<IncidentFieldsHandle>;
   control: Control<ClaimFormValues>;
   policies: readonly PolicyOption[];
 }
 
-export function IncidentFields({ ref, control, policies }: IncidentFieldsProps): ReactElement {
-  const { errors } = useFormState({ control });
-  const inputs = useRef<Partial<Record<IncidentField, HTMLElement | null>>>({});
-
-  useImperativeHandle(
-    ref,
-    () => ({
-      focusFirstInvalid: () => {
-        const invalid = INCIDENT_FIELDS.find((name) => errors[name]);
-        if (invalid) inputs.current[invalid]?.focus();
-      },
-    }),
-    [errors],
-  );
-
+export function IncidentFields({ control, policies }: IncidentFieldsProps): ReactElement {
   return (
     <Stack spacing={2}>
       <Controller
         name="policyId"
         control={control}
-        render={({ field, fieldState }) => (
+        render={({ field: { ref, ...field }, fieldState }) => (
           <TextField
             {...field}
             select
             label="Policy"
-            inputRef={(element: HTMLElement | null) => { inputs.current.policyId = element; }}
+            inputRef={ref}
             error={Boolean(fieldState.error)}
             helperText={fieldState.error?.message ?? 'The policy this loss is claimed against.'}
           >
@@ -78,12 +59,12 @@ export function IncidentFields({ ref, control, policies }: IncidentFieldsProps):
       <Controller
         name="type"
         control={control}
-        render={({ field }) => (
+        render={({ field: { ref, ...field } }) => (
           <TextField
             {...field}
             select
             label="Claim type"
-            inputRef={(element: HTMLElement | null) => { inputs.current.type = element; }}
+            inputRef={ref}
           >
             {CLAIM_TYPES.map((value) => (
               <MenuItem key={value} value={value}>{CLAIM_TYPE_LABEL[value]}</MenuItem>
@@ -96,7 +77,7 @@ export function IncidentFields({ ref, control, policies }: IncidentFieldsProps):
           key={spec.name}
           name={spec.name}
           control={control}
-          render={({ field, fieldState }) => (
+          render={({ field: { ref, ...field }, fieldState }) => (
             <TextField
               {...field}
               type={spec.type}
@@ -113,7 +94,7 @@ export function IncidentFields({ ref, control, policies }: IncidentFieldsProps):
                       : event.target.value,
                 )
               }
-              inputRef={(element: HTMLElement | null) => { inputs.current[spec.name] = element; }}
+              inputRef={ref}
               slotProps={{
                 inputLabel: spec.type === 'date' ? { shrink: true } : undefined,
                 htmlInput: spec.type === 'date' ? { max: todayIso() } : undefined,
