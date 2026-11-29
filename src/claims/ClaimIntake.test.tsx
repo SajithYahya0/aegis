@@ -4,7 +4,7 @@ import {describe, expect, vi, it} from 'vitest';
 import ClaimIntake from './ClaimIntake';
 
 describe('ClaimIntake', () => {
-    it('blocks an invalid from reaching review', async () => {
+    it('blocks an invalid form reaching review', async () => {
         const user = userEvent.setup({delay: null});
         render(<ClaimIntake policies={[]} onFile={vi.fn()} />);
 

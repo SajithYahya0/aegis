@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -16,29 +16,22 @@ const DECISION_LABEL: Record<(typeof DECISION_OUTCOMES)[number], string> = {
 };
 
 const MIN_NOTE_CHARS = 20;
+const MAX_LOADING_PCT = 40;
 
-const DECISION_FIELDS = z.object({
+const DECISION_SCHEMA = z.object({
   policyId: z.string().min(1, 'Pick a policy from the referral queue.'),
   outcome: z.enum(DECISION_OUTCOMES),
   loadingPct: z
     .number({ error: 'Enter a rate loading, or 0 for none.' })
-    .min(0, 'A rate loading cannot be negative.'),
+    .min(0, 'A rate loading cannot be negative.')
+    .max(MAX_LOADING_PCT, `${MAX_LOADING_PCT}% is the most you may load on your own authority.`),
   note: z
     .string()
     .trim()
     .min(MIN_NOTE_CHARS, `Record the reasoning in at least ${MIN_NOTE_CHARS} characters.`),
 });
 
-type DecisionValues = z.infer<typeof DECISION_FIELDS>;
-
-function makeDecisionSchema(maxLoadingPct: number): z.ZodType<DecisionValues, DecisionValues> {
-  return DECISION_FIELDS.extend({
-    loadingPct: DECISION_FIELDS.shape.loadingPct.max(
-      maxLoadingPct,
-      `${maxLoadingPct}% is the most you may load on your own authority.`,
-    ),
-  });
-}
+type DecisionValues = z.infer<typeof DECISION_SCHEMA>;
 
 const BLANK: DecisionValues = { policyId: '', outcome: 'refer', loadingPct: 0, note: '' };
 
@@ -53,9 +46,8 @@ export function UnderwritingDecisionForm({
   maxLoadingPct,
   onRecorded,
 }: UnderwritingDecisionFormProps): ReactElement {
-  const schema = useMemo(() => makeDecisionSchema(maxLoadingPct), [maxLoadingPct]);
   const { control, handleSubmit, reset, setError, formState } = useForm<DecisionValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(DECISION_SCHEMA),
     mode: 'onBlur',
     defaultValues: BLANK,
   });

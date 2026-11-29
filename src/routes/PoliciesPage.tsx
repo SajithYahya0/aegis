@@ -34,8 +34,6 @@ export default function PoliciesPage(): ReactElement {
 
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
   const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS);
-  // const [rows, setRows] = useState<readonly Policy[]>([]);
-  // const [loading, setLoading] = useState(true);
   const queryKey = `${debouncedQuery}|${status}|${type}|${expiring}`;
   const [result, setResult] = useState<{key: string; rows: readonly Policy[]}>({key:'', rows: []});
   const rows = result.rows;
