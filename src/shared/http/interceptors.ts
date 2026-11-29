@@ -1,0 +1,96 @@
+import axios, { isAxiosError, type AxiosError } from 'axios';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { ApiError, http } from './client';
+import { SESSION_ENDED, logout, refreshThunk } from '../store/authSlice';
+import type { AppStore } from '../store';
+
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    retried?: boolean;
+  }
+}
+
+export interface HttpErrorState {
+  message: string | null;
+}
+
+const initialState: HttpErrorState = { message: null };
+
+const httpErrorSlice = createSlice({
+  name: 'httpError',
+  initialState,
+  reducers: {
+    requestFailed(state, action: PayloadAction<{ message: string }>) {
+      state.message = action.payload.message;
+    },
+    dismissHttpError(state) {
+      state.message = null;
+    },
+  },
+});
+
+export const { requestFailed, dismissHttpError } = httpErrorSlice.actions;
+export const httpErrorReducer = httpErrorSlice.reducer;
+
+function isAuthEndpoint(url: string | undefined): boolean {
+  return (url ?? '').startsWith('/auth/');
+}
+
+function messageFor(error: AxiosError): string {
+  const body = error.response?.data;
+  const hasMessage =
+    body && typeof body === 'object' && typeof (body as { message?: unknown }).message === 'string';
+  if (hasMessage) return (body as { message: string }).message;
+  if (!error.response) return 'The server could not be reached.';
+  return error.message;
+}
+
+export function installInterceptors(store: AppStore): void {
+  let refreshRequest: Promise<string> | null = null;
+
+  function refreshSession(): Promise<string> {
+    refreshRequest ??= store
+      .dispatch(refreshThunk())
+      .unwrap()
+      .then((pair) => pair.accessToken)
+      .catch((reason: unknown) => {
+        store.dispatch(logout());
+        throw reason;
+      })
+      .finally(() => {
+        refreshRequest = null;
+      });
+    return refreshRequest;
+  }
+
+  http.interceptors.request.use((config) => {
+    const token = store.getState().auth.token;
+    if (token && !isAuthEndpoint(config.url)) {
+      config.headers.set('Authorization', `Bearer ${token}`);
+    }
+    return config;
+  });
+
+  http.interceptors.response.use(undefined, async (error: unknown) => {
+    if (!isAxiosError(error)) throw error;
+
+    const config = error.config;
+    const status = error.response?.status ?? 0;
+
+    if (status === 401 && config && !config.retried && !isAuthEndpoint(config.url)) {
+      config.retried = true;
+      try {
+        await refreshSession();
+      } catch {
+        throw new ApiError(SESSION_ENDED);
+      }
+      return http.request(config);
+    }
+
+    const apiError = new ApiError(messageFor(error));
+    if (!axios.isCancel(error)) {
+      store.dispatch(requestFailed({ message: apiError.message }));
+    }
+    throw apiError;
+  });
+}
