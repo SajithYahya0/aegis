@@ -139,7 +139,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
         <Alert severity="error" onClose={() => dispatch(dismissHttpError())}>
-          {httpError.message} Quote reference {httpError.correlationId} to support.
+          {httpError.message}
         </Alert>
       </Snackbar>
     </Box>
