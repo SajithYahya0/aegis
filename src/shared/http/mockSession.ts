@@ -3,7 +3,7 @@ import type MockAdapter from 'axios-mock-adapter';
 import type { User } from '../domain';
 
 const ACCESS_TOKEN_TTL_MS = 60_000;
-const MAX_REFRESHES_PER_SESSION = 3;
+const REFRESH_TOKEN_TTL_MS = 5 * 60_000;
 const MIN_LATENCY_MS = 180;
 const MAX_LATENCY_MS = 420;
 
@@ -53,17 +53,19 @@ function bearer(config: AxiosRequestConfig): string {
 }
 
 export function installSession(mock: MockAdapter): (config: AxiosRequestConfig) => Reply | null {
-  const refreshGeneration = new Map<string, number>();
+  const refreshIssuedAt = new Map<string, number>();
   let issued = 0;
 
-  function issueTokens(role: string, generation: number): TokenPair {
+  function issueAccessToken(role: string): string {
     issued += 1;
-    const pair = {
-      accessToken: `at-${issued}-${role}-${Date.now()}`,
-      refreshToken: `rt-${issued}-${role}`,
-    };
-    refreshGeneration.set(pair.refreshToken, generation);
-    return pair;
+    return `at-${issued}-${role}-${Date.now()}`;
+  }
+
+  function issueTokens(role: string): TokenPair {
+    const accessToken = issueAccessToken(role);
+    const refreshToken = `rt-${issued}-${role}`;
+    refreshIssuedAt.set(refreshToken, Date.now());
+    return { accessToken, refreshToken };
   }
 
   mock.onPost('/auth/login').reply(async (config) => {
@@ -73,18 +75,17 @@ export function installSession(mock: MockAdapter): (config: AxiosRequestConfig) 
     if (!account || account.password !== password) {
       return [401, { message: 'Incorrect username or password.' }];
     }
-    return [200, { ...issueTokens(account.user.role, 0), user: account.user }];
+    return [200, { ...issueTokens(account.user.role), user: account.user }];
   });
 
   mock.onPost('/auth/refresh').reply(async (config) => {
     await delay(config);
     const presented = String(body(config).refreshToken ?? '');
-    const generation = refreshGeneration.get(presented);
-    refreshGeneration.delete(presented);
-    if (generation === undefined || generation >= MAX_REFRESHES_PER_SESSION) {
+    const issuedAt = refreshIssuedAt.get(presented);
+    if (issuedAt === undefined || Date.now() - issuedAt >= REFRESH_TOKEN_TTL_MS) {
       return [401, { message: 'Your session has ended. Sign in again.' }];
     }
-    return [200, issueTokens('refreshed', generation + 1)];
+    return [200, { accessToken: issueAccessToken('refreshed') }];
   });
 
   return (config) => {

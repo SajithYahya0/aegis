@@ -42,12 +42,14 @@ export const loginThunk = createAsyncThunk<LoginResponse, Credentials>(
   },
 );
 
-export const refreshThunk = createAsyncThunk<TokenPair, void, { state: { auth: AuthState } }>(
+type RefreshResponse = Pick<TokenPair, 'accessToken'>;
+
+export const refreshThunk = createAsyncThunk<RefreshResponse, void, { state: { auth: AuthState } }>(
   'auth/refresh',
   async (_arg, { getState }) => {
     const refreshToken = getState().auth.refreshToken;
     if (!refreshToken) throw new Error(SESSION_ENDED);
-    const response = await http.post<TokenPair>('/auth/refresh', { refreshToken });
+    const response = await http.post<RefreshResponse>('/auth/refresh', { refreshToken });
     return response.data;
   },
 );
@@ -67,6 +69,7 @@ const authSlice = createSlice({
     builder
       .addCase(loginThunk.fulfilled, (state, action) => {
         state.user = action.payload.user;
+        state.refreshToken = action.payload.refreshToken;
       })
       .addMatcher(isAnyOf(loginThunk.pending, refreshThunk.pending), (state) => {
         state.status = 'loading';
@@ -75,7 +78,6 @@ const authSlice = createSlice({
       .addMatcher(isAnyOf(loginThunk.fulfilled, refreshThunk.fulfilled), (state, action) => {
         state.status = 'authenticated';
         state.token = action.payload.accessToken;
-        state.refreshToken = action.payload.refreshToken;
         state.error = null;
       })
       .addMatcher(isAnyOf(loginThunk.rejected, refreshThunk.rejected), (state, action) => {
