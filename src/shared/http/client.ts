@@ -42,23 +42,6 @@ export interface Decision extends DecisionDraft {
   decidedAt: string;
 }
 
-export interface QuoteRequest {
-  id: string;
-  name: string;
-  phone: string;
-  city: string;
-  policyType: PolicyType;
-  sumInsured: number;
-  indicativePremium: number;
-  receivedAt: string;
-}
-
-export async function fetchQuoteRequests(signal?: AbortSignal): Promise<QuoteRequest[]> {
-  const response = await fetch('/site-api/quote-requests', { signal });
-  if (!response.ok) throw new ApiError('The public site could not be reached.');
-  return (await response.json()) as QuoteRequest[];
-}
-
 export async function fetchPolicies(query: PolicyQuery, signal?: AbortSignal): Promise<Policy[]> {
   const params: Record<string, string> = {};
   if (query.q) params.q = query.q;
