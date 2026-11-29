@@ -1,13 +1,12 @@
-import { Suspense, lazy, useEffect, useState, type ReactElement } from 'react';
+import { lazy, useEffect, useState, type ReactElement } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { LinearProgress, Typography } from '@mui/material';
+import { Typography } from '@mui/material';
 import { fetchPolicies } from '../shared/http/client';
-import { ErrorBoundary } from '../shared/ErrorBoundary';
 import { useAppDispatch } from '../shared/store';
 import { submitClaimThunk } from '../shared/store/claimsSlice';
 import type { Policy } from '../shared/domain';
 
-const ClaimIntake = lazy(() => import('claims/ClaimIntake'));
+const ClaimIntake = lazy(() => import('../claims/ClaimIntake'));
 
 export default function ClaimIntakeRoute(): ReactElement {
   const dispatch = useAppDispatch();
@@ -25,15 +24,11 @@ export default function ClaimIntakeRoute(): ReactElement {
   return (
     <>
       <Typography variant="h1">New claim</Typography>
-      <ErrorBoundary label="The claims-ops intake form">
-        <Suspense fallback={<LinearProgress aria-label="Loading the claims form" />}>
-          <ClaimIntake
-            policies={policies}
-            initialPolicyId={searchParams.get('policy') ?? ''}
-            onFile={(draft) => dispatch(submitClaimThunk(draft)).unwrap()}
-          />
-        </Suspense>
-      </ErrorBoundary>
+      <ClaimIntake
+        policies={policies}
+        initialPolicyId={searchParams.get('policy') ?? ''}
+        onFile={(draft) => dispatch(submitClaimThunk(draft)).unwrap()}
+      />
     </>
   );
 }

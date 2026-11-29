@@ -23,8 +23,6 @@
   },
   "include": [
     "apps/web/src",
-    "apps/web/vite.config.ts",
-    "apps/claims/src",
-    "apps/claims/vite.config.ts"
+    "apps/web/vite.config.ts"
   ]
 }

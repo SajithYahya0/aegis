@@ -1,10 +1,8 @@
 import { useImperativeHandle, useRef, type ReactElement, type Ref } from 'react';
 import { Controller, useFormState, type Control } from 'react-hook-form';
 import { MenuItem, Stack, TextField } from '@mui/material';
+import { CLAIM_TYPES, CLAIM_TYPE_LABEL, formatCurrency } from '../shared/domain';
 import {
-  CLAIM_TYPES,
-  CLAIM_TYPE_LABEL,
-  formatRupees,
   todayIso,
   type ClaimFormValues,
   type PolicyOption,
@@ -71,7 +69,7 @@ export function IncidentFields({ ref, control, policies }: IncidentFieldsProps):
           >
             {policies.map((policy) => (
               <MenuItem key={policy.id} value={policy.id}>
-                {policy.id} · {policy.customerName} · {formatRupees(policy.sumInsured)}
+                {policy.id} · {policy.customerName} · {formatCurrency(policy.sumInsured)}
               </MenuItem>
             ))}
           </TextField>
