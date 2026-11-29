@@ -1,33 +1,11 @@
-import {
-  createContext,
-  useContext,
-  useMemo,
-  useSyncExternalStore,
-  type Dispatch,
-  type ReactElement,
-  type ReactNode,
-  type SetStateAction,
-} from 'react';
+import { createContext, useContext, useMemo, type ReactElement, type ReactNode } from 'react';
 import CssBaseline from '@mui/material/CssBaseline';
 import { ThemeProvider, createTheme, type PaletteMode, type Theme } from '@mui/material/styles';
 import { useLocalStorage } from './hooks';
 
-export type ThemeChoice = 'light' | 'dark' | 'system';
-
-export const NEXT_THEME_CHOICE: Record<ThemeChoice, ThemeChoice> = {
-  light: 'dark',
-  dark: 'system',
-  system: 'light',
-};
+export type ThemeMode = 'light' | 'dark';
 
 const THEME_KEY = 'aegis.theme';
-const DARK_QUERY = '(prefers-color-scheme: dark)';
-function subscribeDark(onChange:()=>void):() => void {
-  const query = window.matchMedia(DARK_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-const readDark = (): boolean => window.matchMedia(DARK_QUERY).matches;
 const FONT_SANS =
   "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
@@ -69,33 +47,35 @@ export function createAegisTheme(mode: PaletteMode): Theme {
   });
 }
 
-interface ThemeChoiceValue {
-  choice: ThemeChoice;
-  setChoice: Dispatch<SetStateAction<ThemeChoice>>;
+interface ThemeModeValue {
+  mode: ThemeMode;
+  toggleMode: () => void;
 }
 
-const ThemeChoiceContext = createContext<ThemeChoiceValue | null>(null);
+const ThemeModeContext = createContext<ThemeModeValue | null>(null);
 
-export function useThemeChoice(): ThemeChoiceValue {
-  const value = useContext(ThemeChoiceContext);
-  if (!value) throw new Error('useThemeChoice must be used inside <ThemeModeProvider>.');
+export function useThemeMode(): ThemeModeValue {
+  const value = useContext(ThemeModeContext);
+  if (!value) throw new Error('useThemeMode must be used inside <ThemeModeProvider>.');
   return value;
 }
 
 export function ThemeModeProvider({ children }: { children: ReactNode }): ReactElement {
-  const [choice, setChoice] = useLocalStorage<ThemeChoice>(THEME_KEY, 'system');
-  const systemDark = useSyncExternalStore(subscribeDark,readDark);
+  const [stored, setMode] = useLocalStorage<ThemeMode>(THEME_KEY, 'light');
 
-  const mode = choice === 'system' ? (systemDark ? 'dark' : 'light') : choice;
+  const mode: ThemeMode = stored === 'dark' ? 'dark' : 'light';
   const theme = useMemo(() => createAegisTheme(mode), [mode]);
-  const value = useMemo(() => ({ choice, setChoice }), [choice, setChoice]);
+  const value = useMemo(
+    () => ({ mode, toggleMode: () => setMode(mode === 'dark' ? 'light' : 'dark') }),
+    [mode, setMode],
+  );
 
   return (
-    <ThemeChoiceContext.Provider value={value}>
+    <ThemeModeContext.Provider value={value}>
       <ThemeProvider theme={theme}>
         <CssBaseline enableColorScheme />
         {children}
       </ThemeProvider>
-    </ThemeChoiceContext.Provider>
+    </ThemeModeContext.Provider>
   );
 }

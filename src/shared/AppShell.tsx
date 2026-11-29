@@ -8,11 +8,10 @@ import { useTheme } from '@mui/material/styles';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import MenuIcon from '@mui/icons-material/Menu';
-import SettingsBrightnessIcon from '@mui/icons-material/SettingsBrightness';
 import { dismissHttpError } from './http/interceptors';
 import { useAppDispatch, useAppSelector } from './store';
 import { logout } from './store/authSlice';
-import { NEXT_THEME_CHOICE, useThemeChoice, type ThemeChoice } from './ThemeModeProvider';
+import { useThemeMode, type ThemeMode } from './ThemeModeProvider';
 
 const NAV_WIDTH = 220;
 
@@ -48,17 +47,16 @@ const MAIN_SX = {
   gap: 2,
 };
 
-const THEME_ICON: Record<ThemeChoice, ReactElement> = {
+const THEME_ICON: Record<ThemeMode, ReactElement> = {
   light: <LightModeIcon fontSize="small" />,
   dark: <DarkModeIcon fontSize="small" />,
-  system: <SettingsBrightnessIcon fontSize="small" />,
 };
 
 export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const httpError = useAppSelector((state) => state.httpError);
-  const { choice, setChoice } = useThemeChoice();
+  const { mode, toggleMode } = useThemeMode();
   const [navOpen, setNavOpen] = useState(false);
   const isDesktop = useMediaQuery(useTheme().breakpoints.up('md'));
 
@@ -94,10 +92,10 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           </Button>
           <IconButton
             edge="end"
-            aria-label={`Theme: ${choice}. Switch to ${NEXT_THEME_CHOICE[choice]}.`}
-            onClick={() => setChoice(NEXT_THEME_CHOICE[choice])}
+            aria-label={`Theme: ${mode}. Switch to ${mode === 'light' ? 'dark' : 'light'}.`}
+            onClick={toggleMode}
           >
-            {THEME_ICON[choice]}
+            {THEME_ICON[mode]}
           </IconButton>
         </Toolbar>
       </AppBar>
