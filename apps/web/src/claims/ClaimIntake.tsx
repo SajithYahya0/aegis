@@ -5,8 +5,9 @@ import {
   Alert, Button, Card, CardContent, Stack, Step, StepLabel, Stepper, Typography,
 } from '@mui/material';
 import { IncidentFields, INCIDENT_FIELDS, type IncidentFieldsHandle } from './IncidentFields';
+import { CLAIM_TYPE_LABEL, formatCurrency } from '../shared/domain';
 import {
-  CLAIM_TYPE_LABEL, EMPTY_CLAIM, claimSchema, formatRupees,
+  EMPTY_CLAIM, claimSchema,
   type ClaimFormValues, type PolicyOption,
 } from './claimSchema';
 
@@ -72,7 +73,7 @@ export default function ClaimIntake({
             <Stack spacing={1}>
               <Typography variant="body1">
                 {values.policyId} · {CLAIM_TYPE_LABEL[values.type]} ·{' '}
-                {formatRupees(values.amount)}
+                {formatCurrency(values.amount)}
               </Typography>
               <Typography variant="body2">
                 {values.incidentDate} · {values.claimantPhone}

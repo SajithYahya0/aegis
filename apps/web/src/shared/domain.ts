@@ -6,9 +6,7 @@ export type PolicyType = 'motor' | 'health' | 'property' | 'life';
 
 export type PolicyStatus = 'active' | 'lapsed' | 'pending' | 'cancelled';
 
-export type ClaimType =
-  | 'accident' | 'theft' | 'fire' | 'flood'
-  | 'hospitalisation' | 'liability' | 'other';
+export type ClaimType = (typeof CLAIM_TYPES)[number];
 
 export type ClaimStatus = 'submitted' | 'underReview' | 'approved' | 'rejected';
 

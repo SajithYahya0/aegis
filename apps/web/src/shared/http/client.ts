@@ -1,5 +1,6 @@
 import axios, { type AxiosInstance } from 'axios';
-import type { Claim, ClaimType, Policy, PolicyDetail, PolicyStatus, PolicyType } from '../domain';
+import type { Claim, Policy, PolicyDetail, PolicyStatus, PolicyType } from '../domain';
+import type { ClaimFormValues } from '../../claims/claimSchema';
 
 export const http: AxiosInstance = axios.create({
   baseURL: '/api',
@@ -41,15 +42,6 @@ export interface Decision extends DecisionDraft {
   decidedAt: string;
 }
 
-export interface ClaimDraft {
-  policyId: string;
-  type: ClaimType;
-  amount: number;
-  incidentDate: string;
-  claimantPhone: string;
-  description: string;
-}
-
 export interface QuoteRequest {
   id: string;
   name: string;
@@ -87,7 +79,7 @@ export async function fetchClaims(signal?: AbortSignal): Promise<Claim[]> {
   return response.data;
 }
 
-export async function submitClaim(draft: ClaimDraft): Promise<Claim> {
+export async function submitClaim(draft: ClaimFormValues): Promise<Claim> {
   const response = await http.post<Claim>(
     `/policies/${encodeURIComponent(draft.policyId)}/claims`,
     draft,

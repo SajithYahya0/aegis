@@ -5,16 +5,14 @@
   "type": "module",
   "workspaces": [
     "apps/web",
-    "apps/claims",
     "apps/public"
   ],
   "scripts": {
-    "dev:claims": "npm run dev -w apps/claims",
     "dev:web": "npm run dev -w apps/web",
     "dev:public": "npm run dev -w apps/public",
-    "build": "npm run build -w apps/claims && npm run build -w apps/web && npm run build -w apps/public",
+    "build": "npm run build -w apps/web && npm run build -w apps/public",
     "typecheck": "tsc --noEmit && npm run typecheck -w apps/public",
-    "test": "npm run test -w apps/web && npm run test -w apps/claims",
+    "test": "npm run test -w apps/web",
     "lint":"eslint apps"
   },
   "devDependencies": {

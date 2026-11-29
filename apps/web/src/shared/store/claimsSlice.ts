@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { submitClaim, type ClaimDraft } from '../http/client';
+import { submitClaim } from '../http/client';
 import type { Claim } from '../domain';
+import type { ClaimFormValues } from '../../claims/claimSchema';
 
 export interface ClaimsState {
   submitted: Claim[];
@@ -10,7 +11,7 @@ export interface ClaimsState {
 
 const initialState: ClaimsState = { submitted: [], status: 'idle', error: null };
 
-export const submitClaimThunk = createAsyncThunk<Claim, ClaimDraft>('claims/submit', (draft) =>
+export const submitClaimThunk = createAsyncThunk<Claim, ClaimFormValues>('claims/submit', (draft) =>
   submitClaim(draft),
 );
 
