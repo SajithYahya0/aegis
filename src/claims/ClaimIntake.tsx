@@ -1,10 +1,10 @@
-import { useRef, useState, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Alert, Button, Card, CardContent, Stack, Step, StepLabel, Stepper, Typography,
 } from '@mui/material';
-import { IncidentFields, INCIDENT_FIELDS, type IncidentFieldsHandle } from './IncidentFields';
+import { IncidentFields, INCIDENT_FIELDS } from './IncidentFields';
 import { CLAIM_TYPE_LABEL, formatCurrency } from '../shared/domain';
 import {
   EMPTY_CLAIM, claimSchema,
@@ -24,7 +24,6 @@ export default function ClaimIntake({
 }: ClaimIntakeProps): ReactElement {
   const [onReview, setOnReview] = useState(false);
   const [filedId, setFiledId] = useState<string | null>(null);
-  const fieldsRef = useRef<IncidentFieldsHandle>(null);
 
   const { control, handleSubmit, trigger, getValues, setError, reset, formState } =
     useForm<ClaimFormValues>({
@@ -34,9 +33,7 @@ export default function ClaimIntake({
     });
 
   async function goToReview(): Promise<void> {
-    if (await trigger(INCIDENT_FIELDS.slice())) 
-      setOnReview(true);
-    else fieldsRef.current?.focusFirstInvalid();
+    if (await trigger(INCIDENT_FIELDS.slice(), { shouldFocus: true })) setOnReview(true);
   }
 
   const onSubmit = handleSubmit(async (values) => {
@@ -81,7 +78,7 @@ export default function ClaimIntake({
               <Typography variant="body2">{values.description}</Typography>
             </Stack>
           ) : (
-            <IncidentFields ref={fieldsRef} control={control} policies={policies} />
+            <IncidentFields control={control} policies={policies} />
           )}
         </CardContent>
       </Card>

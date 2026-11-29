@@ -5,7 +5,7 @@ import ClaimIntake from './ClaimIntake';
 
 describe('ClaimIntake', () => {
     it('blocks an invalid from reaching review', async () => {
-        const user = userEvent.setup();
+        const user = userEvent.setup({delay: null});
         render(<ClaimIntake policies={[]} onFile={vi.fn()} />);
 
         await user.click(screen.getByRole('button', {name: 'Review'}));
@@ -15,7 +15,7 @@ describe('ClaimIntake', () => {
     });
 
     it('files a claim once every field is valid', async () => {
-        const user = userEvent.setup();
+        const user = userEvent.setup({delay: null});
         const onFile = vi.fn().mockResolvedValue({id: 'CLM-TEST'});
         render(
             <ClaimIntake
