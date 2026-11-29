@@ -6,42 +6,31 @@ import type { AppStore } from '../store';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
-    correlationId?: string;
     retried?: boolean;
   }
 }
 
 export interface HttpErrorState {
   message: string | null;
-  correlationId: string | null;
 }
 
-const initialState: HttpErrorState = { message: null, correlationId: null };
+const initialState: HttpErrorState = { message: null };
 
 const httpErrorSlice = createSlice({
   name: 'httpError',
   initialState,
   reducers: {
-    requestFailed(state, action: PayloadAction<{ message: string; correlationId: string }>) {
+    requestFailed(state, action: PayloadAction<{ message: string }>) {
       state.message = action.payload.message;
-      state.correlationId = action.payload.correlationId;
     },
     dismissHttpError(state) {
       state.message = null;
-      state.correlationId = null;
     },
   },
 });
 
 export const { requestFailed, dismissHttpError } = httpErrorSlice.actions;
 export const httpErrorReducer = httpErrorSlice.reducer;
-
-let sequence = 0;
-
-function nextCorrelationId(): string {
-  sequence += 1;
-  return `req-${String(sequence).padStart(4, '0')}`;
-}
 
 function isAuthEndpoint(url: string | undefined): boolean {
   return (url ?? '').startsWith('/auth/');
@@ -75,8 +64,6 @@ export function installInterceptors(store: AppStore): void {
   }
 
   http.interceptors.request.use((config) => {
-    config.correlationId ??= nextCorrelationId();
-    config.headers.set('x-correlation-id', config.correlationId);
     const token = store.getState().auth.token;
     if (token && !isAuthEndpoint(config.url)) {
       config.headers.set('Authorization', `Bearer ${token}`);
@@ -88,7 +75,6 @@ export function installInterceptors(store: AppStore): void {
     if (!isAxiosError(error)) throw error;
 
     const config = error.config;
-    const correlationId = config?.correlationId ?? 'req-0000';
     const status = error.response?.status ?? 0;
 
     if (status === 401 && config && !config.retried && !isAuthEndpoint(config.url)) {
@@ -103,7 +89,7 @@ export function installInterceptors(store: AppStore): void {
 
     const apiError = new ApiError(messageFor(error));
     if (!axios.isCancel(error)) {
-      store.dispatch(requestFailed({ message: apiError.message, correlationId }));
+      store.dispatch(requestFailed({ message: apiError.message }));
     }
     throw apiError;
   });
